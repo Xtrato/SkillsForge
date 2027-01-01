@@ -37,6 +37,59 @@ and flat `<name>.md` skill files inside folders (any `.md` with YAML frontmatter
 systemctl restart skillsforge
 ```
 
+## How to use
+
+### 1. Select your skills folder
+
+SkillForge needs to know which folder holds your skills. You can set it in two ways:
+
+- **From the web UI:** click **Folder** in the sidebar footer, enter the full path to your skills
+  folder (for example `/home/you/skills`), and click **Use this folder**. The path is validated,
+  saved to `config.json`, and the library is rescanned immediately — no restart needed.
+- **From the config file:** edit `skills_dir` in `config.json` next to `server.py`, then restart
+  the service with `systemctl restart skillsforge` (or restart `python3 server.py` if you are not
+  using systemd). See [Config](#config) above.
+
+The folder can contain skill folders with `SKILL.md`, flat `<name>.md` skill files with YAML
+frontmatter, or a mix of both, optionally grouped into category subfolders.
+
+### 2. Import and export skills
+
+Use the sidebar footer buttons to move skills in and out of the current folder:
+
+- **Export** downloads every file under the current `skills_dir` as a `.zip` archive, preserving
+  the folder structure. Use it as a backup or to move a library to another machine.
+- **Import** lets you pick a `.zip` archive and unpacks it into the current `skills_dir`, again
+  preserving folders. Existing files at the same paths are overwritten, while unsafe paths and
+  hidden/system entries are skipped. Select the target skills folder first with **Folder**, then
+  import.
+
+### 3. Browse and create skills
+
+The sidebar shows folders and skills as a tree; use the search box to filter by name, slug,
+description, category, or tag. Click a folder to collapse/expand it, or drag a folder onto another
+folder to move it (and everything inside it).
+
+Click **+ New skill** to create a skill. Enter a name, optional description, category, and tags;
+SkillForge writes either `<category>/<name>/SKILL.md` or `<category>/<name>.md` to match the
+existing layout of that category.
+
+### 4. Explore and edit
+
+- **Flowchart** shows skills as nodes grouped by folder. Links come from frontmatter fields such as
+  `related_skills`, `calls`, `uses`, and `depends_on`, plus optional text mentions (toggle
+  **Text mentions**). Scroll to zoom, drag the background to pan, drag a node to move it, drag a
+  group box to move that whole folder, and use **Re-layout** or **Fit** as needed. Click a node to
+  open it.
+- **Editor** opens the selected skill. Edit the Markdown/YAML directly with syntax highlighting and
+  a line/character status bar; press **Ctrl/Cmd+S** or click **Save** to write changes. Markdown
+  tables are aligned automatically on open and on save. Companion files in a skill folder (such as
+  scripts or references) appear as file tabs and can be edited the same way.
+- **Where skills are called** lists outgoing links and incoming callers with line numbers. Click a
+  line chip to jump to the exact reference in the editor, or click a skill name to open it.
+- **Delete** moves the skill (or its folder) to `.trash/` next to `server.py` instead of deleting it
+  permanently.
+
 ## Features
 
 - Sidebar tree of the `skills_dir` folder hierarchy (folders collapsible, skills as leaves), search,
