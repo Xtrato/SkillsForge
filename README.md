@@ -2,6 +2,8 @@
 
 Local web UI (dark, minimal) for managing Agent Skills stored either as `<skill>/SKILL.md` folders or as plain `<name>.md` skill files inside category folders (both layouts are scanned, including subfolders).
 
+![SkillForge flowchart screenshot](assets/screenshot.png)
+
 ## Install / uninstall
 
 ```bash
