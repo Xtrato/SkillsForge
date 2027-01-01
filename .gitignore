@@ -1,0 +1,16 @@
+# Local machine configuration (may contain local paths)
+config.json
+
+# Runtime data / deleted skills
+.trash/
+*.zip
+
+# Python and editor noise
+__pycache__/
+*.py[cod]
+*.tmp-*
+.DS_Store
+.env
+.env.*
+*.pem
+*.key

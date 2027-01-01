@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillForge</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0f15'/%3E%3Cpath d='M16 5l8.5 5v12L16 27l-8.5-5V10z' fill='none' stroke='%237aa2f7' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23a78bfa'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="mark">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l6 3.5v6l-6 3.5L2 11V5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title" id="brand-title">SkillForge</div>
+        <div class="brand-sub">skill control plane</div>
+      </div>
+    </div>
+
+    <div class="side-search">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.5"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input id="search" type="search" placeholder="Search skills" autocomplete="off" spellcheck="false" aria-label="Search skills">
+    </div>
+
+    <div class="side-actions">
+      <button id="btn-new" class="btn primary block"><span class="plus">+</span> New skill</button>
+    </div>
+
+    <nav id="skill-list" class="skill-list" aria-label="Skills"></nav>
+
+    <div class="side-foot">
+      <div class="side-tools">
+        <button id="btn-export" class="tool-btn" type="button" title="Download all skills as a .zip">Export</button>
+        <button id="btn-import" class="tool-btn" type="button" title="Import skills from a .zip archive">Import</button>
+        <button id="btn-folder" class="tool-btn" type="button" title="Change the skills folder">Folder</button>
+      </div>
+      <div class="foot-row"><span class="pulse"></span><span id="foot-count">0 skills</span></div>
+      <div class="foot-path" id="foot-path" title="Skills folder"></div>
+      <input id="import-file" type="file" accept=".zip,application/zip" hidden>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-view="graph" id="tab-graph" role="tab">Flowchart</button>
+        <button class="tab" data-view="editor" id="tab-editor" role="tab">Editor</button>
+      </div>
+      <div id="head-stats" class="head-stats"></div>
+    </header>
+
+    <div id="workspace">
+      <section id="view-editor" class="view hidden">
+        <div id="editor-empty" class="empty hidden">
+          <div class="empty-glyph">◇</div>
+          <div class="empty-title">No skill selected</div>
+          <div class="empty-sub">Pick a skill from the list, or click a node on the flowchart.</div>
+        </div>
+        <div id="editor-pane" class="hidden">
+          <div id="editor-head">
+            <div class="eh-left">
+              <h1 id="sk-name"></h1>
+              <p id="sk-desc"></p>
+              <div id="sk-chips" class="chips"></div>
+            </div>
+            <div class="eh-right">
+              <button id="btn-delete" class="btn danger-ghost" title="Delete this skill">Delete</button>
+              <button id="btn-save" class="btn primary" title="Save (Ctrl/⌘ + S)">Save</button>
+            </div>
+          </div>
+          <div id="file-tabs"></div>
+          <div id="refs-panel" class="hidden">
+            <button id="refs-head" class="refs-head" type="button">
+              <span class="refs-caret" id="refs-caret">▾</span>
+              <span class="refs-title">Where skills are called</span>
+              <span class="refs-count" id="refs-count"></span>
+              <span class="refs-hint">click a line to jump</span>
+            </button>
+            <div id="refs-body"></div>
+          </div>
+          <div id="editor-body">
+            <div id="editor-wrap">
+              <pre id="hl" aria-hidden="true"><code id="hl-code"></code></pre>
+              <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Skill file content"></textarea>
+            </div>
+          </div>
+          <footer id="editor-foot">
+            <div class="ef-left"><span id="ef-dirty" class="ef-dirty"></span><span id="ef-file" class="ef-file"></span></div>
+            <div class="ef-right"><span id="ef-pos">Ln 1, Col 1</span><span class="ef-sep">·</span><span id="ef-count">0 chars</span></div>
+          </footer>
+        </div>
+      </section>
+
+      <section id="view-graph" class="view">
+        <div id="graph-bar">
+          <div class="legend">
+            <span class="lg">
+              <svg width="30" height="10" viewBox="0 0 30 10"><line x1="1" y1="5" x2="22" y2="5" stroke="#7ea6ff" stroke-width="1.5"/><path d="M21 2 L28 5 L21 8 Z" fill="#7ea6ff"/></svg>
+              declared link
+            </span>
+            <span class="lg">
+              <svg width="30" height="10" viewBox="0 0 30 10"><line x1="1" y1="5" x2="22" y2="5" stroke="#7c8aa8" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M21 2 L28 5 L21 8 Z" fill="#7c8aa8"/></svg>
+              mentioned in text
+            </span>
+          </div>
+          <div class="graph-controls">
+            <label class="check"><input type="checkbox" id="show-mentions" checked><span>Text mentions</span></label>
+            <button id="btn-relayout" class="btn ghost small">Re-layout</button>
+          </div>
+        </div>
+        <div id="graph-wrap">
+          <svg id="graph" xmlns="http://www.w3.org/2000/svg" aria-label="Skill link flowchart"></svg>
+          <div class="graph-hint">scroll to zoom · drag background to pan · drag a node or group box to move</div>
+          <div id="zoom-ctl" aria-label="Zoom controls">
+            <button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+            <span id="zoom-pct">100%</span>
+            <button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+            <span class="zc-sep"></span>
+            <button id="zoom-fit" title="Fit to screen">Fit</button>
+          </div>
+          <div id="graph-empty" class="empty hidden"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal-root"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
